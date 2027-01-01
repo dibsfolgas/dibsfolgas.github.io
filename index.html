@@ -1,17 +1,49 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Escala de folgas da loja</title>
-<meta name="claude:search" content="Gerador de escala de folgas 5x2 para loja que fecha aos domingos. Permite cadastrar funcionários com função e turno, montar a escala à mão ou automaticamente e ver por semana ou por mês.">
+<title>Dibs — Escala de folgas</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f0;--card:#fff;--tx:#17302a;--mut:#5b716b;--ac:#0f6b55;--off:#ffd447;--ln:#cfdad6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101c19;--card:#182824;--tx:#e7f1ed;--mut:#9db4ad;--ac:#3fb595;--ln:#2d433d;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#101c19;--card:#182824;--tx:#e7f1ed;--mut:#9db4ad;--ac:#3fb595;--ln:#2d433d;color-scheme:dark}
+:root{--bg:#f4f5f6;--card:#fff;--tx:#18181b;--mut:#5b6470;--ac:#d90416;--ac2:#b30312;--off:#ffd447;--ln:#dcdfe4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121214;--card:#1c1c20;--tx:#f3f4f6;--mut:#a1a1aa;--ac:#ef233c;--ac2:#c9182e;--ln:#2f2f35;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121214;--card:#1c1c20;--tx:#f3f4f6;--mut:#a1a1aa;--ac:#ef233c;--ac2:#c9182e;--ln:#2f2f35;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px 'Bricolage Grotesque',system-ui,sans-serif}
-main{max-width:720px;margin:auto;padding:16px}h1{font-size:28px;margin:4px 0 12px}h2{font-size:18px;margin:20px 0 8px}
+
+/* Tela de abertura + Login no canto superior */
+#gate{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;background:radial-gradient(circle at center,#f01e2e 0%,#c90010 65%,#9e000c 100%);color:#fff;overflow:hidden}
+#gate.hide{opacity:0;pointer-events:none;transition:opacity .45s ease}
+.login-corner{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:100;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:12px;width:min(310px,calc(100vw - 24px));box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.login-corner small{display:block;font-weight:700;margin-bottom:8px;letter-spacing:.3px;color:#fff}
+.login-row{display:flex;gap:6px;flex-wrap:wrap}
+.login-row input{flex:1 1 110px;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.95);color:#18181b;font:inherit;font-size:13px}
+.login-row button{flex:1 1 100%;padding:8px 12px;border-radius:8px;border:0;background:#18181b;color:#fff;font-weight:700;cursor:pointer}
+.login-row button:hover{background:#2d2d33}
+#loginErr{color:#ffe066;font-size:12px;margin-top:6px;min-height:16px;font-weight:700}
+
+.logo-stage{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;margin-top:80px}
+.logo-wrap{width:min(260px,68vw);aspect-ratio:1/1;border-radius:36px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);background:#d90416;animation:floatLogo 3.6s ease-in-out infinite,popIn .8s cubic-bezier(.22,1,.36,1) both}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.logo-stage p{margin:0;opacity:.92;font-size:15px;letter-spacing:.3px;animation:fadeUp .9s .2s both}
+@keyframes popIn{from{opacity:0;transform:scale(.75) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes floatLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:.92;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.shake{animation:shake .35s ease}
+
+/* App principal */
+#app{display:none}
+#app.show{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+main{max-width:740px;margin:auto;padding:16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:10px 14px;background:var(--card);border:1px solid var(--ln);border-radius:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:38px;height:38px;border-radius:10px;object-fit:cover}
+.brand h1{font-size:20px;margin:0;line-height:1.1}
+.brand small{color:var(--mut);font-size:12px}
+h2{font-size:18px;margin:20px 0 8px}
 input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
-button{cursor:pointer}.p{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:700}
+button{cursor:pointer}.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.p:hover{background:var(--ac2)}
 form,.bar{display:flex;flex-wrap:wrap;gap:8px}form>*{flex:1 1 140px}.bar{align-items:center}.bar b{flex:1;text-align:center}
 .box{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-top:8px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}small{color:var(--mut)}summary{cursor:pointer;font-weight:700;padding:4px}
@@ -21,8 +53,9 @@ form,.bar{display:flex;flex-wrap:wrap;gap:8px}form>*{flex:1 1 140px}.bar{align-i
 @media print{
   :root{color-scheme:light}
   body{background:#fff;color:#000;font-size:12px}
+  #gate,.topbar,#f,#eq,.bar,.no-print,p>small{display:none!important}
+  #app{display:block!important}
   main{max-width:100%;padding:0}
-  #f,#eq,.bar,.no-print,p>small{display:none!important}
   .print-hdr{display:block;margin-bottom:8px;font-weight:700}
   .box{border:1px solid #888;break-inside:avoid;background:#fff;color:#000}
   .dias button{border:1px solid #999;color:#000;background:#fff}
@@ -30,27 +63,96 @@ form,.bar{display:flex;flex-wrap:wrap;gap:8px}form>*{flex:1 1 140px}.bar{align-i
   body.print-cargo [data-cargo]{display:none!important}
   body.print-cargo [data-cargo].print-match{display:block!important}
 }
-</style></head><body><main>
-<h1>Escala de folgas</h1>
-<form id="f"><input id="n" placeholder="Nome" required><select id="c" aria-label="Função"><option>Vendedor</option><option>Caixa</option><option>Estoquista</option><option>Conferente</option></select>
-<select id="t"><option>Manhã</option><option>Tarde</option><option>Integral</option></select><button class="p">Cadastrar</button></form>
-<div id="eq"></div>
-<h2>Escala</h2>
-<div class="bar"><button id="vs">Semana</button><button id="vm">Mês</button><button id="auto" class="p">Gerar automática</button></div>
-<div class="bar no-print" style="margin-top:8px">
-  <select id="impCargo" aria-label="Função para impressão"><option value="__ALL__">Imprimir: Todas as funções</option></select>
-  <button id="btnImp" type="button">Imprimir</button>
+</style></head><body>
+
+<section id="gate" aria-label="Acesso restrito Dibs">
+  <form id="loginForm" class="login-corner" autocomplete="off">
+    <small>Acesso da loja</small>
+    <div class="login-row">
+      <input id="usr" placeholder="Login" required autocapitalize="none" spellcheck="false">
+      <input id="pwd" type="password" placeholder="Senha" required>
+      <button type="submit">Entrar</button>
+    </div>
+    <div id="loginErr" role="alert"></div>
+  </form>
+  <div class="logo-stage">
+    <div class="logo-wrap">
+      <img src="logo.png" alt="Logo Dibs">
+    </div>
+    <p>Sistema de Escala de Folgas</p>
+  </div>
+</section>
+
+<div id="app">
+<main>
+  <div class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="Dibs">
+      <div><h1>Escala de folgas</h1><small>Unidade Penha • dibs01</small></div>
+    </div>
+    <button id="sair" type="button">Sair</button>
+  </div>
+
+  <form id="f"><input id="n" placeholder="Nome" required><select id="c" aria-label="Função"><option>Vendedor</option><option>Caixa</option><option>Estoquista</option><option>Conferente</option></select>
+  <select id="t"><option>Manhã</option><option>Tarde</option><option>Integral</option></select><button class="p">Cadastrar</button></form>
+  <div id="eq"></div>
+
+  <h2>Escala</h2>
+  <div class="bar"><button id="vs">Semana</button><button id="vm">Mês</button><button id="auto" class="p">Gerar automática</button></div>
+  <div class="bar no-print" style="margin-top:8px">
+    <select id="impCargo" aria-label="Função para impressão"><option value="__ALL__">Imprimir: Todas as funções</option></select>
+    <button id="btnImp" type="button">Imprimir</button>
+  </div>
+  <div class="bar" style="margin-top:8px"><button id="ant" aria-label="Anterior">‹</button><b id="per"></b><button id="pro" aria-label="Próximo">›</button></div>
+  <p><small>Domingo a loja fecha. Cada pessoa folga no domingo e em mais um dia, de segunda a sexta. Sábado todos trabalham. Para montar à mão, na visão Semana, toque no dia de folga.</small></p>
+  <div id="printMeta" class="print-hdr"></div>
+  <div id="esc"></div>
+</main>
 </div>
-<div class="bar" style="margin-top:8px"><button id="ant" aria-label="Anterior">‹</button><b id="per"></b><button id="pro" aria-label="Próximo">›</button></div>
-<p><small>Domingo a loja fecha. Cada pessoa folga no domingo e em mais um dia, de segunda a sexta. Sábado todos trabalham. Para montar à mão, na visão Semana, toque no dia de folga.</small></p>
-<div id="printMeta" class="print-hdr"></div>
-<div id="esc"></div>
-</main><script>
+
+<script>
+const $=i=>document.getElementById(i);
+const AUTH_KEY='dibs_auth_ok';
+const LOGIN_HASH='65065e83a6d56f9768500b9131424c17a7a5df4b242c99e3d51799235133275d'; // dibs01
+const PWD_HASH='3e7d63384a55f2336426619c26f13075a52336f280643a25f7be57f145353349';   // penha
+
+function abrirApp(){
+  $('gate').classList.add('hide');
+  $('app').classList.add('show');
+  setTimeout(()=>{if($('gate').classList.contains('hide'))$('gate').style.display='none'},450);
+}
+function fecharApp(){
+  sessionStorage.removeItem(AUTH_KEY);
+  $('gate').style.display='flex';
+  requestAnimationFrame(()=>$('gate').classList.remove('hide'));
+  $('app').classList.remove('show');
+  $('loginForm').reset();
+  $('loginErr').textContent='';
+}
+
+$('loginForm').onsubmit=e=>{
+  e.preventDefault();
+  const u=$('usr').value.trim().toLowerCase();
+  const p=$('pwd').value.trim().toLowerCase();
+  if(u==='dibs01'&&p==='penha'){
+    sessionStorage.setItem(AUTH_KEY,'1');
+    $('loginErr').textContent='';
+    abrirApp();
+  }else{
+    $('loginErr').textContent='Login ou senha incorretos.';
+    $('loginForm').classList.remove('shake');
+    void $('loginForm').offsetWidth;
+    $('loginForm').classList.add('shake');
+  }
+};
+$('sair').onclick=fecharApp;
+if(sessionStorage.getItem(AUTH_KEY)==='1')abrirApp();
+
+/* App de Escala */
 const D=['Seg','Ter','Qua','Qui','Sex','Sáb'];
 let S={eq:[],fo:{}},mes=false,ref=new Date();ref.setHours(12,0,0,0);
 try{S=JSON.parse(localStorage.getItem('escala'))||S}catch(e){}
 for(const k in S.fo)if(S.fo[k]===5)delete S.fo[k];
-const $=i=>document.getElementById(i);
 const salva=()=>{try{localStorage.setItem('escala',JSON.stringify(S))}catch(e){}};
 const h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const mais=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
@@ -99,7 +201,7 @@ function aplicarFiltroImpressao(){
   const alvo=$('impCargo').value;
   const w=semanas();
   const periodo=mes?ref.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):fmt(w[0])+' a '+fmt(mais(w[0],5));
-  $('printMeta').textContent='Escala ('+(mes?'Mês':'Semana')+': '+periodo+') — '+(alvo==='__ALL__'?'Todas as funções':'Função: '+alvo);
+  $('printMeta').textContent='Dibs — Escala ('+(mes?'Mês':'Semana')+': '+periodo+') — '+(alvo==='__ALL__'?'Todas as funções':'Função: '+alvo);
   abertoAntes=[...document.querySelectorAll('#esc details')].map(d=>[d,d.open]);
   document.querySelectorAll('#esc details').forEach(d=>{d.open=true});
   document.querySelectorAll('[data-cargo]').forEach(el=>{
